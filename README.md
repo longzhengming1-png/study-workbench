@@ -1,12 +1,12 @@
 # 学习工作台 V1.0（正式版）
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)](CHANGELOG.md)
 
 > **开源仓库**：<https://github.com/longzhengming1-png/study-workbench>  
 > **工程报告**：[docs/ENGINEERING-REPORT.md](docs/ENGINEERING-REPORT.md)（全部功能与工程实现）  
 > **设计档案**：[docs/DESIGN-v0.2.md](docs/DESIGN-v0.2.md) · [docs/V1.0-核心理念与讨论全记录.md](docs/V1.0-核心理念与讨论全记录.md)  
-> **开发交接**：[docs/V1.0-交接文档.md](docs/V1.0-交接文档.md) · [docs/ACCEPTANCE-v1.0.md](docs/ACCEPTANCE-v1.0.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
+> **开发交接**：[docs/V1.0-交接文档.md](docs/V1.0-交接文档.md) · [docs/ACCEPTANCE-v1.0.1.md](docs/ACCEPTANCE-v1.0.1.md) · [docs/ACCEPTANCE-v1.0.md](docs/ACCEPTANCE-v1.0.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
 
 一个面向高中学习场景的 Windows 桌面应用：**AI 辅助做题与知识管理**。
 
@@ -20,6 +20,7 @@ v0.8 聚焦「题目框精度 + AI 审核」：**已生成题目框拖动/缩放
 v0.9 再补四块：**双页摊开照片左右拆成两页、知识讲解页 AI 提炼主题/摘要/知识卡并保存到知识库、蒸馏题按考点分组显示、知识树同级节点上移/下移排序**。
 v0.10 补齐模型参数与学习总结：**温度（0–2）、上下文历史消息上限（4–100）、交互区粗略 token 估算提示、知识库/错题 Markdown 导出、复习计划视图（按下次复习日期分组 + 未安排新卡 + 一键待复习）**。
 V1.0 为正式版：在 v0.2–v0.10 全部功能基础上加入**学科状态文件导出（按学科聚合资料/题目/AI 结果/知识卡，输出 Markdown + JSON）**、正式版版本标识与完整验收；完成多轮自动化测试、真实数据迁移验证、打包与安装升级验证。自 V1.0 起不再以测试版/原型命名。
+V1.0.1 是一次界面与交互打磨：重做交互区输入区（全宽自适应输入框 + 底部 token/发送栏 + 快捷提问）、提示条按模式/弹窗自动避让、修复蒸馏台题卡内部滚动导致标题被裁切的问题、选中题卡标题吸附/自动回滚到可视区、弱化非选中题框、提升小字对比度，并修复最小窗口下设置弹窗底部按钮被裁切的问题。
 
 > 设计说明见 [docs/DESIGN-v0.2.md](docs/DESIGN-v0.2.md)。本 README 只讲如何运行、如何开发、如何验收。
 
@@ -27,7 +28,7 @@ V1.0 为正式版：在 v0.2–v0.10 全部功能基础上加入**学科状态�
 
 ### 方式 A：下载发布包（推荐）
 
-1. 打开 [GitHub Releases](https://github.com/longzhengming1-png/study-workbench/releases)，下载 `StudyWorkbench-1.0.0-win64.zip`（解压版）或 `StudyWorkbench-1.0.0-setup.exe`（安装版）；
+1. 打开 [GitHub Releases](https://github.com/longzhengming1-png/study-workbench/releases)，下载 `StudyWorkbench-1.0.1-win64.zip`（解压版）或 `StudyWorkbench-1.0.1-setup.exe`（安装版）；
 2. 解压版：新建一个**纯英文（ASCII）目录**，例如 `D:\StudyWorkbench`，把 ZIP 解压进去；
 3. 双击 `学习工作台.exe`（安装版则按向导安装，建议安装目录也用纯英文路径）。
 
@@ -44,6 +45,29 @@ npm run dev        # 开发模式
 ```
 
 首次打开应用会引导填写 API 地址、模型名（需支持图片输入）与 API Key；详见下方「快速开始」。
+
+## 界面预览
+
+以下截图由 `tests/ui.test.mjs` 使用 mock 数据自动生成（`tests/artifacts/`，未使用真实 API 或真实题目内容）：
+
+| 做题工作台 | 蒸馏台 |
+|---|---|
+| ![做题工作台](docs/screenshots/workbench.png) | ![蒸馏台](docs/screenshots/distill-workspace.png) |
+| **知识库 · 知识树与知识卡** | **首次配置 · 模型设置** |
+| ![知识库](docs/screenshots/knowledge-base.png) | ![设置](docs/screenshots/settings.png) |
+
+## V1.0.1 界面与交互优化（2027-01-01）
+
+- **交互区输入区重做**：输入框改为整行全宽、随内容自动增高（54–140px），不再被发送按钮挤成窄列；token 估算与发送/停止按钮收到底部一行；空对话时提供「这题我不会 / 给我一点提示 / 帮我梳理思路」快捷提问，点击填入输入框（不会自动发送）。
+- **提示条（Toast）不再遮挡操作**：工作台保持在顶部下方；蒸馏台改到画布底部、位于工具栏之外；任一弹窗打开时提示条移到窗口最顶部（遮罩之上、弹窗之外），不再盖住弹窗标题/说明/底部按钮；同时设置 `pointer-events: none`，即使短暂覆盖也不阻挡点击。
+- **蒸馏台题卡修复与优化**：
+  - 修复选中题卡 `overflow: hidden` 导致浏览器/键盘聚焦滚动长卡片后标题被裁切的真实缺陷，改用 `overflow: clip`；并在选择、拆分、合并后把选中卡片标题滚回可视区（`revealQuestionCard`）。
+  - 选中题卡标题在列表内吸附（sticky），长卡片滚动时仍能看出当前操作的是哪道题；预览图最大高度 260→180px。
+  - 选中某题时其余题框降低透明度（悬停恢复），跨页题标签移到右上角，减少重叠题框与标签的视觉干扰。
+- **可读性与小窗口适配**：加深弱化文字颜色（`--muted-soft` 由 #8a96a8 调为 #68768a，对比度从约 3.0:1 提升到 4.6:1），关键小字（题卡标题/副标题/徽标/AI 结果/提示等）上调 0.5–1px；修复 `.modal-body` 缺少 `min-height: 0` 导致最小窗口（1080×680）下设置弹窗底部「取消 / 保存设置」被裁切的问题。
+- **细节**：模型状态标签 tooltip 同时显示模型名与 API 地址；设置页提示文案改为「输入框下方会显示粗略 token 估算」；按钮/链接补齐键盘焦点可见样式；提示条入场动画补齐。
+- **测试**：新增「拆分后选中题卡片标题仍在可视区内」回归检查；截图前等待 280ms 入场动画；新增设置/图片查看器/错因弹窗/历史/复习计划/AI 编辑/拆分确认/知识页提炼/学科状态导出共 10 张审查截图；支持 `UI_VIEWPORT=1080x680` 环境变量覆盖视口，**1440×900 与 1080×680 两套视口下 143/143 全部通过**。
+- **版本/数据库**：`1.0.1`（`package.json`、`package-lock.json`、`APP_VERSION`、`mock-electron`、导出 `appVersion` 同步）；无数据库迁移（仍 `user_version = 5`）。
 
 ## V1.0 正式版新增与收尾
 
@@ -220,19 +244,19 @@ npm run build      # 仅构建到 out/
 npm run start      # 预览构建结果
 npm run typecheck  # 类型检查
 npm test           # 单元/集成测试（22 项）
-npm run test:ui    # 构建 + 无头 Edge/Chrome UI 检查（142 项）
+npm run test:ui    # 构建 + 无头 Edge/Chrome UI 检查（143 项）
 npm run dist       # 构建 + 打包：NSIS 安装版 + portable 绿色版（产物在 release/）
 npm run pack       # 构建 + 生成未打包目录（release/win-unpacked）
 ```
 
 ### 打包说明（Windows）
 
-- 当前正式版 **V1.0.0** 的二进制发布在 [GitHub Releases](https://github.com/longzhengming1-png/study-workbench/releases)：
-  - `StudyWorkbench-1.0.0-win64.zip`（推荐：解压即用的 `app.asar` 组装版）
-  - `StudyWorkbench-1.0.0-setup.exe`（NSIS 安装版：可选安装目录、创建快捷方式、带卸载程序）
+- 当前正式版 **V1.0.1** 的二进制发布在 [GitHub Releases](https://github.com/longzhengming1-png/study-workbench/releases)：
+  - `StudyWorkbench-1.0.1-win64.zip`（推荐：解压即用的 `app.asar` 组装版）
+  - `StudyWorkbench-1.0.1-setup.exe`（NSIS 安装版：可选安装目录、创建快捷方式、带卸载程序）
 - 打包约定与实测说明：
   - **ZIP 解压版**：用本地 `node_modules/electron/dist`（44.7.0）为底，将 `out/`、`package.json`、`node_modules/adm-zip` 用 `@electron/asar` 打成 `resources/app.asar`，再用 7za 以 `-mx=3` 压缩。
-  - **NSIS 安装版**：开发机上 `electron-builder` 联网下载 Electron 44 会卡住，因此用 `--config.electronDist=<本地 node_modules/electron/dist>` 生成；`npm run dist` 的默认流程在正常网络环境可重试，若卡住请改用本地 Electron dist。V1.0.0 未生成 portable 版。
+  - **NSIS 安装版**：开发机上 `electron-builder` 联网下载 Electron 44 会卡住，因此用 `--config.electronDist=<本地 node_modules/electron/dist>` 生成；`npm run dist` 的默认流程在正常网络环境可重试，若卡住请改用本地 Electron dist。V1.0.1 未生成 portable 版。
   - `npm run dist` 会按 `electron-builder.yml` 同时尝试 NSIS 与 portable；若只想要安装版，可运行 `node node_modules/electron-builder/cli.js --win nsis --config.electronDist=<本地 dist 路径>`。
 - **项目路径含中文时的注意点**：electron-builder 生成 NSIS 安装器时，会先运行一个中间安装包来产出卸载程序。在系统 ANSI 代码页不是中文、且路径包含非 ASCII 字符的环境里，这个中间安装包会失败。`scripts/dist.mjs` 检测到项目路径含非 ASCII 字符时，会自动改用 ASCII 输出目录 `C:\Users\Public\StudyWorkbench-release`，打包完成后再把 `.exe` 复制回 `release/`。也可以用环境变量 `STUDY_WORKBENCH_OUTPUT` 自己指定一个纯 ASCII 路径。如果安装器在中文路径下双击运行异常，请从 ASCII 输出目录运行。
 - **下载慢时**：electron / electron-builder 的二进制默认从 GitHub 下载。国内网络可以先设置镜像环境变量（同时按需配置 `http_proxy`/`https_proxy` 或 git 的代理）再安装/打包，例如：
@@ -308,7 +332,7 @@ npm run dist
 
 ## 测试
 
-当前基线：`npm test` **22 项**（AI 10、数据库 6、主进程 2、蒸馏主进程 1、Markdown 3），`node tests/ui.test.mjs` **142 项**无头 UI 检查。
+当前基线：`npm test` **22 项**（AI 10、数据库 6、主进程 2、蒸馏主进程 1、Markdown 3），`node tests/ui.test.mjs` **143 项**无头 UI 检查（默认 1440×900；`UI_VIEWPORT=1080x680 node tests/ui.test.mjs` 可在最小窗口尺寸下同样通过）。
 
 ```bash
 npm run typecheck       # 类型检查
@@ -323,10 +347,10 @@ npm run test:electron   # 完整 Electron 端到端冒烟（需要能启动桌�
 - `tests/main.test.mjs`：用 mock electron 驱动主进程 IPC：配置与密钥、测试连接、题目创建/更新图片/取源图、判断、错因编辑/删除、对话持久化、停止生成、外部链接、数据目录、备份导出/导入回滚、协议路径安全；知识库创建学科/节点/卡片、更新、复习、归类、AI 生成草稿不自动入库、重点知识卡注入 system prompt。
 - `tests/distill.test.mjs`：主进程蒸馏台全链路：资料改名、多页上传落盘、AI 切题请求与解析、裁剪题保存、分类手改、续题判定 IPC、页面移动、跨页真实合并与旧图清理、拆分 IPC、AI 做题+分类/失败重试、框调整 IPC、补充选区 IPC、AI 结果人工编辑/核对 IPC、知识页提炼 IPC（传图/不传图回退）、节点移动 IPC、双页拆页 IPC（保存左右半图/删除原页与题目图）、导出 MD/JSON/题图内容校验、打开导出文件夹权限、备份含 `data/pages` 且导入回滚、删除页面/资料级联清理文件、工作区状态、空题导出报错。
 - `tests/markdown.test.mjs`：`\(...\)` / `\[...\]` 数学分隔符转换，不修改代码块。
-- `tests/ui.test.mjs`：无头 Edge/Chrome 驱动真实渲染层（注入 mock `window.api`），当前共 **142** 项检查：原有 139 项（设置/做题/历史/知识库/知识卡/复习/归类/拆分/删除/框调整/补充选区/AI 编辑与核对/拆页/知识页提炼/分组/节点排序/模型参数/复习计划/Markdown 导出等）+ V1.0 新增：设置窗口显示「V1.0.0 正式版」文案、蒸馏台导出学科状态文件（Markdown + JSON 路径与计数）、打开学科状态导出文件夹。
+- `tests/ui.test.mjs`：无头 Edge/Chrome 驱动真实渲染层（注入 mock `window.api`），当前共 **143** 项检查：设置/做题/历史/知识库/知识卡/复习/归类/拆分/删除/框调整/补充选区/AI 编辑与核对/拆页/知识页提炼/分组/节点排序/模型参数/复习计划/Markdown 导出等；V1.0 新增设置窗口显示正式版文案、蒸馏台导出学科状态文件与打开导出文件夹；V1.0.1 新增「拆分后选中题卡片标题仍在可视区内」回归检查。支持 `UI_VIEWPORT=1080x680` 覆盖测试视口。
 - `tests/electron-e2e.mjs`：启动本地 mock 的 OpenAI 兼容服务，用 Playwright 驱动真实 Electron 的全流程冒烟；**需要能稳定启动 Electron 调试端口的 Windows 会话**。当前自动化会话里 Electron 带 `--inspect` / `--remote-debugging-port` 调试参数时会崩溃，因此该脚本未能在自动化会话内跑通；请在本机正常桌面环境运行 `npm run test:electron` 做最终确认。
 
-> V1.0.0 打包备注：electron-builder 联网下载 Electron 44 仍可能卡住，安装版用 `--config.electronDist=<本地 node_modules/electron/dist>` 生成；ZIP 用本地 Electron 44 dist + `@electron/asar` 生成 `app.asar` + 7za 手动组装；未做代码签名。真实模型与真实照片的自动切题/续题判定/做题/知识页提炼效果尚未实测。
+> V1.0.1 打包备注：electron-builder 联网下载 Electron 44 仍可能卡住，安装版用 `--config.electronDist=<本地 node_modules/electron/dist>` 生成；ZIP 用本地 Electron 44 dist + `@electron/asar` 生成 `app.asar` + 7za 手动组装；未做代码签名。真实模型与真实照片的自动切题/续题判定/做题/知识页提炼效果尚未实测。
 
 测试截图输出在 `tests/artifacts/`（已忽略提交）。
 

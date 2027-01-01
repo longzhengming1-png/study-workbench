@@ -1,16 +1,16 @@
-# 学习工作台（Study Workbench）V1.0 工程报告
+# 学习工作台（Study Workbench）V1.0.1 工程报告
 
 | 项目 | 内容 |
 |---|---|
 | 项目名称 | 学习工作台 / Study Workbench |
-| 当前版本 | **V1.0.0（正式版）** |
+| 当前版本 | **V1.0.1（正式版）** |
 | 仓库 | <https://github.com/longzhengming1-png/study-workbench> |
 | 许可证 | [MIT](../LICENSE) |
 | 技术栈 | Electron 44.7.0 · React 19 · TypeScript 5.9 · Vite 7 / electron-vite 6 · `node:sqlite` |
 | 目标平台 | Windows 10/11 x64 |
 | 数据库版本 | `PRAGMA user_version = 5` |
 | 代码规模 | `src/` 约 1.65 万行（主进程 + 预加载 + 渲染层 + 样式） |
-| 自动化测试 | `npm test` 22 项（单元/集成） · 无头浏览器 UI 142 项 |
+| 自动化测试 | `npm test` 22 项（单元/集成） · 无头浏览器 UI 143 项（1440×900 与 1080×680 均通过） |
 | 文档日期 | 2027-01-01 |
 
 ---
@@ -19,15 +19,15 @@
 
 学习工作台是一款面向高中学习场景的 **Windows 桌面应用**，核心定位是 **AI 辅助做题与知识管理**。它把学习理解为一条可工程化的「蒸馏」流水线：先把整页习题照片或资料交给多模态 AI 阅读、切题、做题、分类与整理，再把结果沉淀为知识树、知识卡、错因卡片和可导出的学科状态文件；用户做题卡住时，AI 以提示级/步骤级/讲解级三种强度进行引导，而不是直接代做。
 
-项目从 v0.2 的单题闭环起步，经 v0.3–v0.10 共九个迭代版本，最终在 V1.0.0 整合为正式版。V1.0 的主要能力包括：
+项目从 v0.2 的单题闭环起步，经 v0.3–v0.10 共九个迭代版本，最终在 V1.0.0 整合为正式版。V1.0.1（2027-01-01）基于真实截图审查完成一轮界面与交互打磨：重做交互区输入区、提示条按模式/弹窗自动避让、修复蒸馏台题卡内部滚动裁切与小窗口设置弹窗按钮裁切，并补齐 143 项 UI 检查与 1080×680 最小窗口验证。V1.0.x 的主要能力包括：
 
 - **做题工作台**：题目上传/裁剪、A/B/C/D 三态判断、错因标签与备注、错因卡片管理、AI 流式引导对话、Markdown/LaTeX 渲染、图片查看器、历史题目与对话持久化、模型参数与上下文控制。
 - **知识库**：学科、知识树（同级排序）、知识卡（手动/AI 生成/蒸馏保存）、重点标记、题目归入节点、间隔复习调度、待复习/7 天内到期/仅重点筛选、复习计划视图、Markdown 实时预览、知识库与错题 Markdown 导出。
 - **蒸馏台**：多资料、整页照片批量上传、AI 整页切题 + 程序真实像素裁剪、自动续题判定与自动跨页合并、手动合并、拆分、整页排序、题目框拖动/8 手柄缩放、补充选区（同页/跨页多区域）、AI 做题+分类、AI 结果人工编辑、待核对/已核对、失败重试与停止、双页摊开照片左右拆页、知识讲解页提炼知识卡、按考点分组、筛选/搜索、批量保存知识卡。
 - **导出与数据**：思路过程文件（Markdown/JSON/题图）、学科状态文件（Markdown/JSON）、学习总结 Markdown、全量备份导出与导入、SQLite 迁移 v1–v5、本地日志。
-- **正式版交付**：版本号统一为 1.0.0，完成类型检查、22 项单元/集成测试、142 项 UI 检查、生产构建、ZIP 与 NSIS 安装版打包、安装/升级/启动验证；同时明确记录了尚未验证或尚未实现的边界（见第 11 节）。
+- **正式版交付**：版本号统一为 1.0.1，完成类型检查、22 项单元/集成测试、143 项 UI 检查（1440×900 与 1080×680）、生产构建、ZIP 与 NSIS 安装版打包、安装/升级/启动验证；同时明确记录了尚未验证或尚未实现的边界（见第 11 节）。
 
-> 说明：本报告描述 V1.0.0 的代码与交付状态。所有 AI 能力均通过本地 mock 服务器验证了协议、解析与界面流程，**真实多模态模型 API 的效果、准确率、耗时与费用尚未实测**，这是当前最大的未验证风险。
+> 说明：本报告描述 V1.0.1 的代码与交付状态（V1.0.0 的历史交付记录见 `docs/ACCEPTANCE-v1.0.md`）。所有 AI 能力均通过本地 mock 服务器验证了协议、解析与界面流程，**真实多模态模型 API 的效果、准确率、耗时与费用尚未实测**，这是当前最大的未验证风险。
 
 ---
 
@@ -135,7 +135,7 @@
 - **错因记录**：对某个选项打开 `ErrorDialog`，选择错因标签并写备注；保存到 `option_judgments.error_tags`（JSON 数组）与 `error_note`。右侧 `KnowledgePane` 以卡片呈现错因，支持搜索、按错因标签/选项/范围筛选、编辑与删除（二次确认、`ON DELETE CASCADE` 随题删除）。
 - **AI 引导对话**：`ChatPane` 输入问题，主进程 `chat:send` 调用 `streamChat`，通过 `chat:chunk` 推送增量、`chat:done` 结束、`chat:error` 报错。可选择引导强度（`hint` 提示级 / `step` 步骤级 / `full` 讲解级）；系统提示严格限制 AI 不直接代做；消息落库 `chat_messages`；支持停止生成（保留已生成部分）与重试；错误在对话区以可读文案提示，不崩溃。
 - **Markdown/LaTeX**：`Markdown.tsx` 使用 `react-markdown` + `remark-gfm` + `remark-math` + `remark-breaks` + `rehype-katex`；发送前 `normalizeMathDelimiters` 把 `\(...\)`、`\[...\]` 归一为 `$...$`、`$$...$$`，不修改代码块与行内代码；外链只允许 http/https 并经 `shell.openExternal` 打开。
-- **上下文与 token 提示**：发送时按设置中的 `maxHistoryMessages` 截取最近 N 条（4–100，默认 20），本地完整对话记录仍全部保留；输入框下方用 `estimateTokens` 实时显示「上下文 N 条 · 约 X tokens」（CJK 字符约 1 token/字，其他 4 字符/token，粗略估算，不含图片）。
+- **上下文与 token 提示**：发送时按设置中的 `maxHistoryMessages` 截取最近 N 条（4–100，默认 20），本地完整对话记录仍全部保留；输入框下方用 `estimateTokens` 实时显示「上下文 N 条 · 约 X tokens」（CJK 字符约 1 token/字，其他 4 字符/token，粗略估算，不含图片）。V1.0.1 起输入框为整行全宽并随内容自动增高（54–140px），token 提示与发送/停止按钮位于输入框下方一行；空对话提供「这题我不会 / 给我一点提示 / 帮我梳理思路」快捷提问（仅填入输入框，不自动发送）。
 - **模型配置**：设置窗口可配置 API 地址、模型名、API Key、引导强度、超时、温度、历史消息上限，支持测试连接、导出/导入备份、打开数据目录。首次启动若未配置会弹首次配置提示（需要至少地址与模型；Key 可留空沿用已保存密钥）。
 - **快捷键**：`Ctrl+O` 选择/打开题目图片、`Ctrl+H` 历史题目、`Ctrl+K` 知识库、`Ctrl+,` 设置、`Enter` 发送、`Shift+Enter` 换行、`Esc` 关闭弹窗/取消。
 
@@ -237,7 +237,7 @@
 - 校验：非法地址（仅允许 http/https）、空模型、非法引导强度、非数字温度/历史条数等均报中文错误；保存时 `apiKey` 留空表示保留已有密钥。
 - 温度只作用于聊天引导请求（`streamChat` 请求体带 `temperature`）；蒸馏切题/续题/做题/知识页提炼/知识卡生成固定 `temperature: 0.2`，保证结构化任务稳定。
 - 测试连接：主进程向配置的 API 发非流式最小文本请求（超时 20s），返回延迟与模型回复，界面显示成功/失败原因。
-- 设置窗口同时提供备份导出/导入、打开数据目录、显示「学习工作台 V1.0.0 正式版」。
+- 设置窗口同时提供备份导出/导入、打开数据目录、显示「学习工作台 V1.0.1 正式版」。
 
 ### 2.6 数据备份、恢复与日志
 
@@ -248,9 +248,23 @@
 
 ### 2.7 正式版标识
 
-- `package.json`、`package-lock.json`、`src/shared/version.ts`（`APP_VERSION = '1.0.0'`）、`tests/mock-electron.mjs` 版本统一 `1.0.0`。
-- 设置窗口底部显示「学习工作台 V1.0.0 正式版」；思路过程 JSON 与学科状态 JSON 含 `appVersion: "1.0.0"`；安装包/安装项/快捷方式版本为 1.0.0。
-- 发布物命名：`StudyWorkbench-1.0.0-win64.zip`、`StudyWorkbench-1.0.0-setup.exe`。
+- `package.json`、`package-lock.json`、`src/shared/version.ts`（`APP_VERSION = '1.0.1'`）、`tests/mock-electron.mjs` 版本统一 `1.0.1`。
+- 设置窗口底部显示「学习工作台 V1.0.1 正式版」；思路过程 JSON 与学科状态 JSON 含 `appVersion: "1.0.1"`；安装包/安装项/快捷方式版本为 1.0.1。
+- 发布物命名：`StudyWorkbench-1.0.1-win64.zip`、`StudyWorkbench-1.0.1-setup.exe`；V1.0.0 的发布物与验收记录保留在 GitHub Release `v1.0.0` 与 `docs/ACCEPTANCE-v1.0.md`。
+
+### 2.8 V1.0.1 界面与交互优化（截图审查驱动）
+
+V1.0.0 开发时无法查看图像，只依赖 DOM/尺寸断言。V1.0.1 开启读图后逐张审查了 UI 测试截图（并新增 10 张关键弹窗截图），修复了以下问题：
+
+1. **Toast 遮挡**：蒸馏台提示条原先位于顶部中央，会盖住资料栏（`+ 新资料`、`删除资料`）与画布工具按钮（`画框加题`、`AI 自动切题本页`）；有弹窗时会盖住弹窗说明文字。现在工作台保持在顶部 76px，蒸馏台改到底部 46px（画布底部、工具栏之外），任何弹窗打开时通过 `body:has(.modal-backdrop) .toast` 移到窗口顶部 12px（遮罩之上、弹窗之外）；同时 `pointer-events: none`，不会阻挡点击。
+2. **交互区输入区**：原先 textarea 与「token 提示 + 发送」按钮横向排列，输入框被挤成窄列、占位文案折成三行。现在输入框整行全宽、自动增高 54–140px，底部一行放 token 提示与发送/停止按钮；空对话新增快捷提问 chips。
+3. **题卡内部滚动裁切（真实缺陷）**：`.distill-q-card` 原使用 `overflow: hidden`，它仍是可滚动容器；点击卡片内部靠下的按钮或键盘聚焦时，浏览器会滚动卡片内部（`card.scrollTop > 0`），拆分后卡片标题被滚出可视区。修复：改用 `overflow: clip`（不可滚动）；新增 `revealQuestionCard()` 在选择、拆分、合并后把卡片标题滚回可视区；选中题卡标题 `position: sticky; top: 0`，长卡片滚动时仍显示当前题号。
+4. **画布视觉干扰**：选中某题时其他题框透明度降为 0.55（悬停恢复）；跨页题标签移到右上角；选中题卡预览图最大高度 260→180px；右栏说明文案缩短。
+5. **小窗口弹窗裁切（真实缺陷）**：`.modal-body` 缺少 `min-height: 0`，在 1080×680 窗口下设置弹窗内容把底部「取消 / 保存设置」裁掉。修复后弹窗内容在 92vh 内滚动、底部按钮固定可见；`tests/ui.test.mjs` 支持 `UI_VIEWPORT=1080x680` 并在该尺寸下通过全部 143 项检查。
+6. **可读性**：`--muted-soft` 由 `#8a96a8` 调为 `#68768a`（白底对比度约 3.0:1 → 4.6:1）；题卡标题/副标题/徽标/AI 结果/提示等关键小字上调 0.5–1px；聊天正文 13→13.5px；按钮/链接补齐 `:focus-visible` 样式；模型状态 tooltip 同时显示模型名与 API 地址。
+7. **测试可观测性**：截图前等待 280ms 入场动画；新增设置、图片查看器、错因弹窗、历史、复习计划、AI 编辑、拆分确认、知识页提炼、学科状态导出共 10 张审查截图；新增「拆分后选中题卡片标题仍在可视区内」回归检查。
+
+> V1.0.1 不改数据库 schema、IPC、AI prompt、导入/导出格式或业务规则；数据库仍为 v5。详见 `docs/ACCEPTANCE-v1.0.1.md`。
 
 ---
 
@@ -713,10 +727,10 @@ data/pages/**              # 整页原图
 | 主进程集成 | `tests/main.test.mjs` | 2 | 配置/密钥/测试连接、题目/判断/错因/对话/停止/备份/知识库/导出/协议安全 |
 | 蒸馏主进程全链路 | `tests/distill.test.mjs` | 1（内部大量断言） | 资料/页/切题/真实裁剪/分类/续题/页面移动/合并/导出/备份回滚/删除/拆分/AI 编辑核对/框调整/补选区/知识页提炼/节点移动/拆页/状态文件 |
 | Markdown | `tests/markdown.test.mjs` | 3 | 数学分隔符归一化（不改代码块/行内代码/多行） |
-| 渲染层 UI | `tests/ui.test.mjs` | 142 项检查 | 无头 Edge 驱动真实 React 构建产物，mock `window.api`；覆盖设置、做题闭环、历史、知识库、复习、蒸馏全流程等 |
+| 渲染层 UI | `tests/ui.test.mjs` | 143 项检查 | 无头 Edge 驱动真实 React 构建产物，mock `window.api`；覆盖设置、做题闭环、历史、知识库、复习、蒸馏全流程等；支持 `UI_VIEWPORT` 切换视口 |
 | 真实启动/安装 | 手工 PowerShell 验证（V1.0 多轮） | 4 轮 | ZIP 启动、真实数据副本迁移、安装版覆盖安装、版本/快捷方式/卸载项/窗口响应 |
 
-`npm test` 总计 **22** 项测试（Node test runner 计数）。`node tests/ui.test.mjs` 输出「全部 142 项渲染层 UI 检查通过」。
+`npm test` 总计 **22** 项测试（Node test runner 计数）。`node tests/ui.test.mjs` 输出「全部 143 项渲染层 UI 检查通过」（默认 1440×900；`UI_VIEWPORT=1080x680` 同样 143/143）。
 
 ### 8.2 测试替身
 
@@ -742,13 +756,25 @@ data/pages/**              # 整页原图
 | 思路文件/状态文件导出 | — | ✓ | ✓ | — |
 | 安装/升级/迁移/启动 | — | 迁移测试 | — | ✓ |
 
-### 8.4 V1.0 多轮验证记录
+### 8.4 多轮验证记录
 
-1. **第 1 轮**：`npm run typecheck` + `npm test` → 类型检查通过；22/22 通过。
-2. **第 2 轮**：`npm run build` + `node tests/ui.test.mjs` → 生产构建通过；142/142 通过。
-3. **第 3 轮**：V1.0 ZIP 启动 + v0.10 用户数据副本迁移 → 主窗口标题「学习工作台」、Responding=True；日志 `version: 1.0.0`、`packaged: true`；`PRAGMA user_version = 5`。
-4. **第 4 轮**：NSIS 安装版覆盖安装 + 启动 + 版本/快捷方式/卸载项 → 安装成功；`app.asar` 版本 1.0.0；窗口正常响应；卸载项显示「学习工作台 1.0.0」；桌面/开始菜单快捷方式指向新 exe。
-5. **第 5 轮**：打包后最终回归 → typecheck、22/22、142/142 再次全部通过。
+**V1.0.0（2026-12-31，详见 `docs/ACCEPTANCE-v1.0.md`）**
+
+1. `npm run typecheck` + `npm test` → 类型检查通过；22/22 通过。
+2. `npm run build` + `node tests/ui.test.mjs` → 生产构建通过；142/142 通过。
+3. V1.0 ZIP 启动 + v0.10 用户数据副本迁移 → 主窗口标题「学习工作台」、Responding=True；日志 `version: 1.0.0`、`packaged: true`；`PRAGMA user_version = 5`。
+4. NSIS 安装版覆盖安装 + 启动 + 版本/快捷方式/卸载项 → 安装成功；`app.asar` 版本 1.0.0；窗口正常响应；卸载项显示「学习工作台 1.0.0」；桌面/开始菜单快捷方式指向新 exe。
+5. 打包后最终回归 → typecheck、22/22、142/142 再次全部通过。
+
+**V1.0.1（2027-01-01，详见 `docs/ACCEPTANCE-v1.0.1.md`）**
+
+1. `npm run typecheck` → 通过。
+2. `npm test` → **22/22** 通过（`appVersion` 断言更新为 1.0.1）。
+3. `npm run build` → 通过（CSS 87.56 kB、JS 2,293.70 kB）。
+4. `node tests/ui.test.mjs`（1440×900）→ **143/143** 通过。
+5. `UI_VIEWPORT=1080x680 node tests/ui.test.mjs` → **143/143** 通过（最小窗口尺寸）。
+6. V1.0.1 ZIP 启动 + v0.10 用户数据副本迁移 → 主窗口标题「学习工作台」、Responding=True；日志 `version: 1.0.1`、`packaged: true`；`PRAGMA user_version = 5`。
+7. V1.0.1 NSIS 覆盖安装 + 启动 + 版本/快捷方式/卸载项 → `install_exit=0`；`app.asar` 版本 1.0.1；窗口正常响应；卸载项显示「学习工作台 1.0.1」；桌面/开始菜单快捷方式指向安装版 exe。
 
 历史版本（v0.2–v0.10）各有对应验收文档与测试记录，详见 `docs/ACCEPTANCE-v*.md`。
 
@@ -778,7 +804,7 @@ npm run dev                    # electron-vite 开发模式
 npm run typecheck              # tsc node + web
 npm test                       # 22 项单元/集成测试
 npm run build                  # 构建 out/
-npm run test:ui                # 构建 + 无头 Edge UI 测试（142 项）
+npm run test:ui                # 构建 + 无头 Edge UI 测试（143 项；可设 UI_VIEWPORT=1080x680）
 npm run test:electron          # 真实 Electron 冒烟（开发机环境不可用，见 8.5）
 npm run pack                   # electron-builder --dir
 npm run dist                   # electron-vite build + electron-builder（NSIS + portable）
@@ -789,10 +815,11 @@ npm run dist                   # electron-vite build + electron-builder（NSIS +
 ### 9.3 打包产物与已验证方式
 
 - `electron-builder.yml` 配置：`appId: com.studyworkbench.app`、`productName: 学习工作台`、NSIS（`oneClick: false`、`allowToChangeInstallationDirectory: true`、桌面/开始菜单快捷方式、中文安装界面、`runAfterFinish`）与 portable 目标；`files: out/**/* + package.json`；`asar: true`；`artifactName: StudyWorkbench-${version}-setup.${ext}`、`StudyWorkbench-${version}-portable.${ext}`。
-- **实际 V1.0 交付**：
-  - ZIP：`StudyWorkbench-1.0.0-win64.zip`（163,655,480 字节；SHA-256 `19cce4e1b391ac3fff6945b0eafdc1ee826f0b121a9f5a65c883ce2b10875664`）。由本地 Electron 44.7.0 dist 改名 `学习工作台.exe`、移除默认 `default_app.asar`、用 `@electron/asar` 打包 `out/`、`package.json`、`node_modules/adm-zip` 为 `resources/app.asar`，再用 7za `a -tzip -mx=3` 压缩。
-  - 安装版：`StudyWorkbench-1.0.0-setup.exe`（126,154,503 字节；SHA-256 `5cbc9810877c2bc983f2485c9ec7202be45d144761a542a0334de72904136c4c`）。在开发机上因 `electron-builder` 联网下载 Electron 会卡住，使用本地 Electron 44.7.0 dist（`--config.electronDist=<本地 dist>`）生成；`StudyWorkbench-1.0.0-setup.exe` 可静默安装 `/S /D=<纯英文目标目录>`。
-  - `portable` 目标在配置中保留但 V1.0 未生成（历史上 7za/electron-builder 压缩耗时与卡住问题）。
+- **实际 V1.0.1 交付**：
+  - ZIP：`StudyWorkbench-1.0.1-win64.zip`（163,656,305 字节；SHA-256 `41f270bca0786992b91cd61d6aecbb530bee997c7b8b05f27ce6801fb4a46a8a`）。由本地 Electron 44.7.0 dist 改名 `学习工作台.exe`、移除默认 `default_app.asar`、用 `@electron/asar` 打包 `out/`、`package.json`、`node_modules/adm-zip` 为 `resources/app.asar`，再用 7za `a -tzip -mx=3` 压缩。
+  - 安装版：`StudyWorkbench-1.0.1-setup.exe`（126,154,920 字节；SHA-256 `9d7e9fef62cf0d925f473583822856d1c0ef2bc60252c921ff232e9b6a2d2022`）。在开发机上因 `electron-builder` 联网下载 Electron 会卡住，使用本地 Electron 44.7.0 dist（`--config.electronDist=<本地 dist>`）生成；`StudyWorkbench-1.0.1-setup.exe` 可静默安装 `/S /D=<纯英文目标目录>`。
+  - `portable` 目标在配置中保留但 V1.0.x 未生成（历史上 7za/electron-builder 压缩耗时与卡住问题）。
+  - V1.0.0 的 ZIP/安装版（SHA-256 `19cce4e1…5664` / `5cbc9810…6c4c`）保留在 GitHub Release `v1.0.0` 与 `docs/ACCEPTANCE-v1.0.md` 记录中。
 - 发布物位于开发机的发布目录与项目 `release/`（已 `.gitignore`，GitHub 发布建议通过 Release 附件提供）。
 
 ### 9.4 发布检查清单（每版）
@@ -807,7 +834,7 @@ npm run dist                   # electron-vite build + electron-builder（NSIS +
 ### 9.5 CI 与 GitHub 发布
 
 - 仓库提供 `.github/workflows/ci.yml`：在 `windows-latest` 上使用 Node 24，执行 `npm ci`、`npm run typecheck`、`npm test`、`npm run build`（不依赖真实 API / 真实用户数据）。真实 Electron 启动与安装验证仍需本地/人工执行。
-- 发布流程：GitHub Release 标签 `v1.0.0`；可附加 `StudyWorkbench-1.0.0-win64.zip`、`StudyWorkbench-1.0.0-setup.exe` 与 `README-运行说明.txt`。仓库 `.gitignore` 已排除 `node_modules/`、`out/`、`release/`、`data/`、`config.json`、`secret.dat`、`*.log`、`.venv/`、`tests/artifacts/`。
+- 发布流程：GitHub Release 标签 `v1.0.1`；附加 `StudyWorkbench-1.0.1-win64.zip`、`StudyWorkbench-1.0.1-setup.exe` 与 `README-RUNNING.txt`（运行说明）。V1.0.0 的 Release 与 `v1.0.0` 标签保留。仓库 `.gitignore` 已排除 `node_modules/`、`out/`、`release/`、`data/`、`config.json`、`secret.dat`、`*.log`、`.venv/`、`tests/artifacts/`。
 - 贡献与安全：见 [CONTRIBUTING.md](../CONTRIBUTING.md) 与 [SECURITY.md](../SECURITY.md)。
 
 ---
@@ -826,6 +853,7 @@ npm run dist                   # electron-vite build + electron-builder（NSIS +
 | v0.9 | 版式与知识 | 双页摊开照片左右拆页、知识讲解页 AI 提炼、按考点分组、知识树同级节点上移/下移 |
 | v0.10 | 参数与总结 | 温度 0–2、历史消息上限 4–100、token 估算、知识库/错题 Markdown 导出、复习计划视图 |
 | **V1.0** | **正式版** | 学科状态文件导出（MD/JSON）、正式版版本标识、文档正式化、自洽性检查、多轮完整测试与安装/升级验证 |
+| **V1.0.1** | **界面与交互优化** | 交互区输入区重做与快捷提问；Toast 按模式/弹窗避让；修复题卡内部滚动裁切、选中题卡标题吸附/回滚、非选中题框弱化、跨页标签右移；修复 1080×680 弹窗底部按钮裁切；提升小字对比度；UI 检查 143 项（含 1080×680 视口） |
 
 ---
 
@@ -917,7 +945,8 @@ npm run dist                   # electron-vite build + electron-builder（NSIS +
 | [docs/DESIGN-v0.2.md](DESIGN-v0.2.md) | 最初设计报告（理念、系统总览、数据模型、验收） |
 | [docs/V1.0-核心理念与讨论全记录.md](V1.0-核心理念与讨论全记录.md) | 从讨论起点到 V1.0 的理念、需求与版本完整档案 |
 | [docs/V1.0-交接文档.md](V1.0-交接文档.md) | 面向下一位 AI/开发者的工程交接手册（架构、数据库、IPC、测试、打包、坑与待办） |
-| [docs/ACCEPTANCE-v1.0.md](ACCEPTANCE-v1.0.md) | V1.0 验收记录、测试结果、交付物哈希与已知限制 |
+| [docs/ACCEPTANCE-v1.0.1.md](ACCEPTANCE-v1.0.1.md) | V1.0.1 界面与交互优化：截图审查、缺陷根因、143 项 UI 检查、交付物哈希 |
+| [docs/ACCEPTANCE-v1.0.md](ACCEPTANCE-v1.0.md) | V1.0.0 正式版验收记录、测试结果、交付物哈希与已知限制 |
 | [docs/ACCEPTANCE-v0.2.md](ACCEPTANCE-v0.2.md) … [v0.10.md](ACCEPTANCE-v0.10.md) | 各历史版本交付与验收记录 |
 | [CHANGELOG.md](../CHANGELOG.md) | 版本变更摘要 |
 | [CONTRIBUTING.md](../CONTRIBUTING.md)、[SECURITY.md](../SECURITY.md) | 贡献指南与安全报告 |

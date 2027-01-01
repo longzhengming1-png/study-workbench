@@ -318,7 +318,7 @@ export default function SettingsDialog({
           </div>
 
           <div className="field-hint">
-            每次对话最多携带最近 {maxHistoryMessages || '20'} 条消息与当前题目图片，避免上下文过长；输入框旁会显示粗略 token 估算。
+            每次对话最多携带最近 {maxHistoryMessages || '20'} 条消息与当前题目图片，避免上下文过长；输入框下方会显示粗略 token 估算。
           </div>
         </div>
 

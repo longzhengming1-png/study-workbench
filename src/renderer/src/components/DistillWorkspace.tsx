@@ -871,6 +871,19 @@ export default function DistillWorkspace({
 
   // ===== 选中题目 =====
 
+  // 选中题卡片可能因为列表滚动而只露出下半部分；在切换/拆分/合并后把卡片标题滚回可视区
+  const revealQuestionCard = (questionId: number | null): void => {
+    if (questionId == null) return
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const head = document.querySelector(
+          `.distill-q-card[data-q-id="${questionId}"] .distill-q-card-head`
+        )
+        if (head instanceof HTMLElement) head.scrollIntoView({ block: 'nearest' })
+      })
+    })
+  }
+
   const handleSelectQuestion = (questionId: number): void => {
     if (!snapshot || aiTaskRef.current || busy) return
     const question = snapshot.questions.find((q) => q.id === questionId)
@@ -888,6 +901,7 @@ export default function DistillWorkspace({
       setCurrentPageId(firstPageId)
       void window.api.setWorkspaceState({ pageId: firstPageId }).catch(() => {})
     }
+    revealQuestionCard(questionId)
   }
 
   const handleUpdateClassification = async (
@@ -1534,6 +1548,7 @@ export default function DistillWorkspace({
       })
       await refreshSnapshot(snapshot.material.id, { selectQuestionId: merged.id })
       setMergeTarget('')
+      revealQuestionCard(merged.id)
       onToast('已合并为跨页题（真实原图拼接），AI 结果已清空，请重新做题')
     } catch (error) {
       notifyError('合并失败', error)
@@ -1867,6 +1882,7 @@ export default function DistillWorkspace({
             selectQuestionId: result.kept.id
           })
           setMergeTarget('')
+          revealQuestionCard(result.kept.id)
           onToast(`已拆分为 ${1 + result.created.length} 道题（AI 结果已清空，请按需重新运行）`)
         } catch (error) {
           notifyError('拆分失败', error)
@@ -2757,7 +2773,7 @@ export default function DistillWorkspace({
               ) : null}
               <div className="distill-stage-scroll">
                 <div
-                  className={`distill-page-wrap ${drawMode ? 'draw-mode' : ''}`}
+                  className={`distill-page-wrap ${drawMode ? 'draw-mode' : ''} ${selectedQuestionId != null ? 'has-selection' : ''}`}
                   onPointerDown={handleWrapPointerDown}
                   onPointerMove={handleWrapPointerMove}
                   onPointerUp={handleWrapPointerUp}
@@ -2791,7 +2807,7 @@ export default function DistillWorkspace({
           </div>
           <div className="distill-batch-bar">
             <div className="distill-batch-info">
-              上传后默认自动切题 + 自动合并跨页续题；也可手动检查/合并，再让 AI 把题做一遍并整理思路。分类可随时手改。
+              自动切题与合并后，逐题检查、AI 做题并核对；分类可改。
             </div>
             <div className="distill-q-filters">
               <input

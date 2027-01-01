@@ -49,6 +49,7 @@ export default function ChatPane({
   const pendingContentRef = useRef('')
   const lastUserTextRef = useRef<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     const offChunk = window.api.onChatChunk((event) => {
@@ -131,6 +132,14 @@ export default function ChatPane({
     if (element) element.scrollTop = element.scrollHeight
   }, [messages, error, notice])
 
+  // 输入框随内容自动增高（54–140px），避免长问题只能在小框里滚动
+  useEffect(() => {
+    const element = inputRef.current
+    if (!element) return
+    element.style.height = 'auto'
+    element.style.height = `${Math.min(140, Math.max(54, element.scrollHeight))}px`
+  }, [input])
+
   const handleSend = async (overrideText?: string): Promise<void> => {
     const text = (overrideText ?? input).trim()
     if (!text || streaming || !questionId) return
@@ -155,7 +164,7 @@ export default function ChatPane({
     const requestId = crypto.randomUUID()
     currentRequestRef.current = requestId
 
-  const outgoing: ChatMessage[] = nextMessages
+    const outgoing: ChatMessage[] = nextMessages
       .map((message) => ({ role: message.role, content: message.content }))
       .slice(-Math.max(4, maxHistoryMessages || 20))
 
@@ -236,6 +245,23 @@ export default function ChatPane({
                 ? '先上传并框选一道题，然后就可以在这里向 AI 提问了。'
                 : '遇到不会的地方直接问我。你可以选择提示级、步骤级或讲解级，我会按这个强度帮助你。'}
             </div>
+            {!disabled ? (
+              <div className="chat-quick-prompts" aria-label="快捷提问">
+                {['这题我不会', '给我一点提示', '帮我梳理思路'].map((text) => (
+                  <button
+                    key={text}
+                    type="button"
+                    className="chat-quick-prompt"
+                    onClick={() => {
+                      setInput(text)
+                      inputRef.current?.focus()
+                    }}
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
         ) : (
           messages.map((message) => {
@@ -282,16 +308,18 @@ export default function ChatPane({
 
       <div className="chat-composer">
         <textarea
+          ref={inputRef}
           className="chat-input"
           value={input}
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={disabled ? '请先上传题目图片' : '输入你的问题，按 Enter 发送，Shift+Enter 换行'}
-          rows={3}
+          placeholder={disabled ? '请先上传题目图片' : '输入你的问题…'}
+          title={disabled ? undefined : 'Enter 发送，Shift+Enter 换行'}
+          rows={2}
           disabled={disabled || streaming}
           aria-label="向 AI 提问"
         />
-        <div className="chat-composer-actions">
+        <div className="chat-composer-footer">
           <span
             className="chat-token-hint"
             title="粗略估算：中文约 1 token/字，其他字符约 4 字符/token；不含题目图片，非精确计费"
@@ -305,25 +333,27 @@ export default function ChatPane({
             )}{' '}
             tokens
           </span>
-          {streaming ? (
+          <div className="chat-composer-actions">
+            {streaming ? (
+              <button
+                type="button"
+                className="btn chat-stop"
+                onClick={() => void handleStop()}
+                disabled={stopping}
+                title="停止生成"
+              >
+                {stopping ? '停止中…' : '停止'}
+              </button>
+            ) : null}
             <button
               type="button"
-              className="btn chat-stop"
-              onClick={() => void handleStop()}
-              disabled={stopping}
-              title="停止生成"
+              className="btn btn-primary chat-send"
+              onClick={() => void handleSend()}
+              disabled={disabled || streaming || !input.trim()}
             >
-              {stopping ? '停止中…' : '停止'}
+              {streaming ? '回复中…' : '发送'}
             </button>
-          ) : null}
-          <button
-            type="button"
-            className="btn btn-primary chat-send"
-            onClick={() => void handleSend()}
-            disabled={disabled || streaming || !input.trim()}
-          >
-            {streaming ? '回复中…' : '发送'}
-          </button>
+          </div>
         </div>
       </div>
     </section>

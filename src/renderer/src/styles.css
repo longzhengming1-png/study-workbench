@@ -6,7 +6,7 @@
   --text: #0f172a;
   --text-secondary: #334155;
   --muted: #64748b;
-  --muted-soft: #8a96a8;
+  --muted-soft: #68768a;
   --accent: #2563eb;
   --accent-strong: #1d4ed8;
   --accent-soft: #eef3fd;
@@ -47,6 +47,13 @@ button {
 
 button:disabled {
   cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid #93b4f5;
+  outline-offset: 2px;
 }
 
 ::-webkit-scrollbar {
@@ -120,7 +127,7 @@ button:disabled {
 
 .brand-sub {
   margin-top: 2px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted-soft);
   line-height: 1.3;
 }
@@ -312,7 +319,7 @@ button:disabled {
 }
 
 .pane-subtitle {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--muted-soft);
   white-space: nowrap;
   overflow: hidden;
@@ -320,7 +327,7 @@ button:disabled {
 }
 
 .pane-tip {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted-soft);
   white-space: nowrap;
   overflow: hidden;
@@ -328,7 +335,7 @@ button:disabled {
 }
 
 .pane-tip-soft {
-  color: #a0aab8;
+  color: #7a8799;
 }
 
 .pane-body {
@@ -547,8 +554,10 @@ button:disabled {
 .chat-empty {
   flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   padding: 20px 8px;
 }
 
@@ -558,8 +567,36 @@ button:disabled {
   border-radius: 12px;
   background: #f1f5fb;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.75;
+}
+
+.chat-quick-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 320px;
+}
+
+.chat-quick-prompt {
+  padding: 5px 10px;
+  border: 1px solid #dbe4f0;
+  border-radius: 999px;
+  background: #fff;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.4;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.chat-quick-prompt:hover {
+  border-color: #93b4f5;
+  background: #f5f8ff;
+  color: var(--accent-strong);
 }
 
 .chat-row {
@@ -578,7 +615,7 @@ button:disabled {
   max-width: 86%;
   padding: 9px 12px;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.7;
   word-break: break-word;
 }
@@ -599,7 +636,7 @@ button:disabled {
 
 /* Markdown 渲染（只用于 AI 回复） */
 .markdown-body {
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.75;
   word-break: break-word;
 }
@@ -802,27 +839,29 @@ button:disabled {
 .chat-composer {
   flex-shrink: 0;
   display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 10px 12px 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 10px 12px 10px;
   border-top: 1px solid #eef1f5;
   background: #fff;
 }
 
 .chat-input {
-  flex: 1;
+  width: 100%;
   min-width: 0;
-  min-height: 66px;
+  min-height: 54px;
   max-height: 140px;
   padding: 9px 10px;
   border: 1px solid #dbe2ec;
   border-radius: 10px;
   background: #fff;
   color: #1f2937;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.5;
   resize: none;
   outline: none;
+  overflow-y: auto;
 }
 
 .chat-input:focus {
@@ -836,7 +875,7 @@ button:disabled {
 }
 
 .chat-send {
-  height: 38px;
+  height: 34px;
   flex-shrink: 0;
   padding: 0 16px;
 }
@@ -1063,6 +1102,8 @@ button:disabled {
 .modal-body {
   padding: 4px 20px 12px;
   overflow-y: auto;
+  /* 允许在 max-height 约束下收缩并滚动，避免小窗口里把底部按钮裁掉 */
+  min-height: 0;
 }
 
 .form-body {
@@ -1223,9 +1264,47 @@ button:disabled {
   border-radius: 10px;
   background: #1f2937;
   color: #fff;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.5;
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+  animation: toast-in 0.18s ease-out;
+  pointer-events: none;
+}
+
+/* 蒸馏台顶部有两行工具栏，提示条放到画布底部，避免遮住资料字段或操作按钮 */
+.toast.toast-distill {
+  top: auto;
+  bottom: 46px;
+  animation-name: toast-in-up;
+}
+
+/* 有弹窗时提示条移到最顶部（遮罩之上、弹窗之外），不遮挡弹窗标题/说明/底部按钮 */
+body:has(.modal-backdrop) .toast {
+  top: 12px;
+  bottom: auto;
+  animation-name: toast-in;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes toast-in-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 
 @media (max-width: 1200px) {
@@ -1247,7 +1326,7 @@ button:disabled {
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted-soft);
 }
 
@@ -1261,7 +1340,7 @@ button:disabled {
   border-radius: 6px;
   background: #fff;
   color: var(--text-secondary);
-  font-size: 11.5px;
+  font-size: 12px;
   outline: none;
   cursor: pointer;
 }
@@ -1277,21 +1356,32 @@ button:disabled {
 
 .chat-composer-actions {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 6px;
   flex-shrink: 0;
 }
 
+.chat-composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
 .chat-token-hint {
-  margin-right: auto;
+  flex: 1;
+  min-width: 0;
   color: var(--muted-soft);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.4;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .chat-stop {
-  height: 38px;
+  height: 34px;
   padding: 0 12px;
   flex-shrink: 0;
 }
@@ -2389,7 +2479,7 @@ button:disabled {
 }
 
 .distill-bar-label {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #64748b;
 }
@@ -2401,7 +2491,7 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 7px;
   background: #fff;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .distill-material-name {
@@ -2411,7 +2501,7 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 7px;
   background: #fbfcfe;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -2422,7 +2512,7 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 7px;
   background: #fbfcfe;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .distill-material-select:focus,
@@ -2474,7 +2564,7 @@ button:disabled {
 }
 
 .distill-grid .pane-tip {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted-soft);
 }
 
@@ -2527,7 +2617,7 @@ button:disabled {
   border-radius: 6px;
   background: var(--accent-soft);
   color: var(--accent-strong);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.5;
   word-break: break-word;
 }
@@ -2550,7 +2640,7 @@ button:disabled {
   padding: 20px 6px;
   text-align: center;
   color: var(--muted-soft);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.8;
 }
 
@@ -2559,7 +2649,7 @@ button:disabled {
   padding: 6px 10px;
   border-top: 1px solid #f0f3f7;
   color: var(--muted-soft);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.45;
 }
 
@@ -2609,7 +2699,7 @@ button:disabled {
 
 .distill-page-status {
   margin-top: 2px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted-soft);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2790,11 +2880,23 @@ button:disabled {
   background: rgba(37, 99, 235, 0.08);
   border-radius: 3px;
   cursor: pointer;
-  transition: background 0.1s, border-color 0.1s;
+  transition:
+    background 0.1s,
+    border-color 0.1s,
+    opacity 0.12s;
 }
 
 .distill-q-box:hover {
   background: rgba(37, 99, 235, 0.16);
+}
+
+/* 选中某题时弱化其他框，减少重叠题框的视觉干扰 */
+.distill-page-wrap.has-selection .distill-q-box:not(.selected) {
+  opacity: 0.55;
+}
+
+.distill-page-wrap.has-selection .distill-q-box:not(.selected):hover {
+  opacity: 1;
 }
 
 .distill-q-box.selected {
@@ -2807,18 +2909,24 @@ button:disabled {
   border-style: dashed;
 }
 
+.distill-q-box.merged .distill-q-box-label {
+  left: auto;
+  right: -2px;
+  border-radius: 4px 4px 0 4px;
+}
+
 .distill-q-box-label {
   position: absolute;
   left: -2px;
-  top: -19px;
-  height: 18px;
+  top: -20px;
+  height: 19px;
   padding: 0 6px;
   border-radius: 4px 4px 4px 0;
   background: rgba(37, 99, 235, 0.92);
   color: #fff;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 18px;
+  line-height: 19px;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -2928,7 +3036,7 @@ button:disabled {
 }
 
 .distill-batch-info {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -2955,7 +3063,7 @@ button:disabled {
   border: 1px solid #dfe5ee;
   border-radius: 6px;
   background: #fff;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--text-secondary);
 }
 
@@ -2972,12 +3080,12 @@ button:disabled {
   border: 1px solid #dfe5ee;
   border-radius: 6px;
   background: #fff;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
 .distill-q-filters .link-btn {
-  font-size: 11px;
+  font-size: 11.5px;
   white-space: nowrap;
 }
 
@@ -2987,7 +3095,7 @@ button:disabled {
   border-radius: 6px;
   background: var(--accent-soft);
   color: var(--accent-strong);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -3005,7 +3113,7 @@ button:disabled {
   padding: 36px 16px;
   text-align: center;
   color: var(--muted-soft);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.9;
 }
 
@@ -3025,13 +3133,13 @@ button:disabled {
   border-radius: 4px;
   background: #f4f7fd;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
 .distill-q-group-title span:last-child {
   color: var(--muted-soft);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
 }
 
@@ -3039,7 +3147,8 @@ button:disabled {
   border: 1px solid #e6eaf1;
   border-radius: 9px;
   background: #fff;
-  overflow: hidden;
+  /* 用 clip 而不是 hidden：hidden 仍是可滚动容器，浏览器/键盘聚焦滚动长卡片后会把标题滚出可视区 */
+  overflow: clip;
   transition: border-color 0.12s, box-shadow 0.12s;
 }
 
@@ -3063,6 +3172,11 @@ button:disabled {
 
 .distill-q-card.selected .distill-q-card-head {
   background: #fffaf2;
+  /* 长卡片滚动时让标题吸附在列表顶部，始终能看到当前操作的是哪道题 */
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: 0 1px 0 #f3e3c8;
 }
 
 .distill-q-thumb {
@@ -3086,14 +3200,14 @@ button:disabled {
   align-items: center;
   gap: 5px;
   flex-wrap: wrap;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-secondary);
 }
 
 .distill-q-card-sub {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--muted-soft);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3103,10 +3217,10 @@ button:disabled {
 .distill-badge {
   display: inline-flex;
   align-items: center;
-  height: 18px;
+  height: 19px;
   padding: 0 6px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -3157,7 +3271,7 @@ button:disabled {
 .distill-q-preview {
   display: block;
   max-width: 100%;
-  max-height: 260px;
+  max-height: 180px;
   object-fit: contain;
   align-self: flex-start;
   border: 1px solid #e8ecf2;
@@ -3167,7 +3281,7 @@ button:disabled {
 
 .distill-section-title {
   margin-bottom: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: #64748b;
   letter-spacing: 0.02em;
@@ -3187,7 +3301,7 @@ button:disabled {
 }
 
 .distill-class-field > span {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted-soft);
 }
 
@@ -3226,7 +3340,7 @@ button:disabled {
 .distill-ai-meta {
   margin-top: 2px;
   color: var(--muted-soft);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.55;
 }
 
@@ -3246,7 +3360,7 @@ button:disabled {
 
 .distill-ai-label {
   margin-bottom: 2px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   color: #64748b;
 }
@@ -3264,12 +3378,12 @@ button:disabled {
 }
 
 .distill-ai-label-row .link-btn {
-  font-size: 11px;
+  font-size: 11.5px;
 }
 
 .distill-ai-answer .markdown-body,
 .distill-ai-block > .markdown-body {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.65;
   color: var(--text-secondary);
 }
@@ -3287,7 +3401,7 @@ button:disabled {
 .distill-ai-list {
   margin: 2px 0 0;
   padding-left: 18px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.65;
   color: var(--text-secondary);
 }
@@ -3306,13 +3420,13 @@ button:disabled {
 
 .distill-card-preview-title {
   margin-bottom: 3px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--text-secondary);
 }
 
 .distill-card-preview-content .markdown-body {
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.65;
   color: #475569;
 }
@@ -3346,7 +3460,7 @@ button:disabled {
   border: 1px solid #dfe5ee;
   border-radius: 6px;
   background: #fff;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .distill-confirm-backdrop {

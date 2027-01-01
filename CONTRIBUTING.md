@@ -19,7 +19,7 @@ npm run build
 TEMP='D:\wbtemp' TMP='D:\wbtemp' node tests/ui.test.mjs   # 首次需先 mkdir 临时目录；无头 Edge/Chrome
 ```
 
-- 单元/集成测试 22 项，UI 检查 142 项。若新增功能，请补充相应测试并更新 README/验收文档。
+- 单元/集成测试 22 项，UI 检查 143 项（默认 1440×900；可用 `UI_VIEWPORT=1080x680` 验证最小窗口）。若新增功能，请补充相应测试并更新 README/验收文档。
 - 新增 IPC/API 时同步更新：`src/shared/types.ts`（类型 + `IPC` + `Api`）→ `src/preload/index.ts` → `src/main/ipc.ts` 或 `distill.ts` → `tests/mock-electron.mjs`（如涉及）→ `tests/ui.test.mjs` 的 `installMockApi` → 主进程测试 handler 列表。
 - 新增数据库迁移请追加到 `src/main/db.ts` 的迁移数组末尾，并更新 `tests/db.test.mjs` 的 `user_version`/升级测试；不要修改已发布版本的历史迁移。
 

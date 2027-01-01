@@ -1297,8 +1297,21 @@ async function main() {
   let page = null
 
   try {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+    const [viewportWidth, viewportHeight] = (process.env.UI_VIEWPORT || '1440x900')
+      .split('x')
+      .map((value) => Number(value) || 0)
+    const context = await browser.newContext({
+      viewport: {
+        width: viewportWidth || 1440,
+        height: viewportHeight || 900
+      }
+    })
     page = await context.newPage()
+    // 等待弹窗/Toast 入场动画结束再截图，保证视觉审查产物稳定
+    const snap = async (file) => {
+      await page.waitForTimeout(280)
+      await page.screenshot({ path: path.join(artifactsDir, file) })
+    }
     page.on('pageerror', (error) => console.log(`[pageerror] ${error.message}`))
     page.on('console', (message) => {
       if (message.type() === 'error') console.log(`[renderer:error] ${message.text()}`)
@@ -1310,7 +1323,7 @@ async function main() {
     // 1. 首次启动：设置 + 测试连接
     await page.locator('.settings-modal').waitFor({ state: 'visible', timeout: 15_000 })
     check('首次启动弹出首次配置窗口', true)
-    await page.screenshot({ path: path.join(artifactsDir, 'ui-01-first-run.png') })
+    await snap('ui-01-first-run.png')
 
     const settingsInputs = page.locator('.settings-modal input')
     await settingsInputs.nth(0).fill('https://api.example.com/v1')
@@ -1319,6 +1332,7 @@ async function main() {
     await page.getByRole('button', { name: '测试连接' }).click()
     await page.locator('.test-result.ok').waitFor({ state: 'visible', timeout: 10_000 })
     check('设置窗口的「测试连接」可用', (await page.locator('.test-result.ok').innerText()).includes('连接成功'))
+    await snap('ui-12-settings.png')
     await page.locator('.settings-modal button[type="submit"]').click()
     await page.locator('.settings-modal').waitFor({ state: 'hidden' })
     await page.locator('.model-status.ok').waitFor({ state: 'visible' })
@@ -1339,14 +1353,14 @@ async function main() {
     })
     const stageBox = await page.locator('.crop-stage').boundingBox()
     check('框选弹窗显示原图', Boolean(stageBox && stageBox.width > 100 && stageBox.height > 100))
-    await page.screenshot({ path: path.join(artifactsDir, 'ui-02-crop-dialog.png') })
+    await snap('ui-02-crop-dialog.png')
 
     await page.mouse.move(stageBox.x + 40, stageBox.y + 30)
     await page.mouse.down()
     await page.mouse.move(stageBox.x + stageBox.width - 40, stageBox.y + stageBox.height - 30, { steps: 12 })
     await page.mouse.up()
     await page.locator('.crop-selection').waitFor({ state: 'visible' })
-    await page.screenshot({ path: path.join(artifactsDir, 'ui-03-crop-selected.png') })
+    await snap('ui-03-crop-selected.png')
 
     await page.getByRole('button', { name: '确认裁剪' }).click()
     await page.locator('.question-image').waitFor({ state: 'visible', timeout: 15_000 })
@@ -1410,6 +1424,7 @@ async function main() {
       return img && img.style.transform.includes('rotate(90deg)')
     })
     check('图片查看器可旋转', true)
+    await snap('ui-13-image-viewer.png')
     await page.locator('.image-viewer .icon-btn[aria-label="关闭"]').click()
     await page.locator('.image-viewer').waitFor({ state: 'hidden' })
     check('图片查看器可关闭', true)
@@ -1442,7 +1457,7 @@ async function main() {
         (await page.locator('.error-card-thumb img').first().evaluate((img) => img.complete && img.naturalWidth > 0)),
       cardText.replace(/\n/g, ' | ')
     )
-    await page.screenshot({ path: path.join(artifactsDir, 'ui-04-error-recorded.png') })
+    await snap('ui-04-error-recorded.png')
 
     // 5. 编辑错因卡片 + 搜索/筛选 + 收起展开
     await page.locator('.error-card .action-link', { hasText: '编辑' }).first().click()
@@ -1451,6 +1466,7 @@ async function main() {
     check('编辑错因时回填原有备注', (await page.locator('.error-modal textarea').inputValue()) === '沉淀溶解平衡的方程式没有写对')
     await page.locator('.error-modal .tag-option', { hasText: '粗心' }).click()
     await page.locator('.error-modal textarea').fill('编辑后的错因备注')
+    await snap('ui-14-error-dialog.png')
     await page.getByRole('button', { name: '保存', exact: true }).click()
     await page.locator('.error-modal').waitFor({ state: 'hidden' })
     await page.waitForFunction(() => {
@@ -1521,7 +1537,7 @@ async function main() {
       opened.length === 1 && opened[0] === 'https://example.com/guide',
       JSON.stringify(opened)
     )
-    await page.screenshot({ path: path.join(artifactsDir, 'ui-05-chat.png') })
+    await snap('ui-05-chat.png')
 
     // 7. 引导强度切换 + 停止生成 + 重试
     await page.locator('.guidance-select').selectOption('hint')
@@ -1583,6 +1599,7 @@ async function main() {
     await page.locator('.history-modal').waitFor({ state: 'visible' })
     await page.locator('.history-item').first().waitFor({ state: 'visible' })
     check('历史题目列表显示两道题', (await page.locator('.history-item').count()) === 2)
+    await snap('ui-15-history.png')
     await page.locator('.history-item[data-question-id="1"]').click()
     await page.locator('.history-modal').waitFor({ state: 'hidden' })
     await page.waitForFunction(() => document.querySelector('.pane-question .pane-subtitle')?.textContent?.includes('题目 #1'))
@@ -1599,7 +1616,7 @@ async function main() {
     check('刷新后知识区错因卡片仍显示', (await page.locator('.error-card').first().innerText()).includes('编辑后的错因备注'))
     check('刷新后设置窗口不再自动弹出', (await page.locator('.settings-modal').count()) === 0)
     check('刷新后模型仍为已配置状态', (await page.locator('.model-status.ok').count()) === 1)
-    await page.screenshot({ path: path.join(artifactsDir, 'ui-06-after-reload.png') })
+    await snap('ui-06-after-reload.png')
 
     // 11. 已配置后再打开设置：密钥不回显、测试连接、数据管理、留空可保存
     await page.getByRole('button', { name: '设置' }).click()
@@ -1617,7 +1634,7 @@ async function main() {
     )
     check(
       '设置窗口显示正式版版本文案',
-      (await page.locator('.settings-modal .footer-tip').innerText()).includes('V1.0.0 正式版')
+      (await page.locator('.settings-modal .footer-tip').innerText()).includes('V1.0.1 正式版')
     )
     await page.getByRole('button', { name: '测试连接' }).click()
     await page.locator('.test-result.ok').waitFor({ state: 'visible' })
@@ -1727,6 +1744,7 @@ async function main() {
       (await page.locator('.kb-plan-group').count()) === 2 &&
         (await page.locator('.kb-plan-group').last().innerText()).includes('未安排复习')
     )
+    await snap('ui-16-review-plan.png')
     await page.locator('[data-action="go-due-review"]').click()
     await page.locator('.kb-plan-group').first().waitFor({ state: 'hidden' })
     await page.waitForFunction(() => document.querySelectorAll('.kb-card').length === 1)
@@ -1755,7 +1773,7 @@ async function main() {
     await page.getByRole('button', { name: '把当前题 #1 归入此节点' }).click()
     await page.locator('.kb-question-item').first().waitFor({ state: 'visible' })
     check('可把当前题归入知识树节点', (await page.locator('.kb-question-item').innerText()).includes('题目 #1'))
-    await page.screenshot({ path: path.join(artifactsDir, 'ui-07-knowledge-base.png') })
+    await snap('ui-07-knowledge-base.png')
 
     await page.locator('.kb-modal .icon-btn[aria-label="关闭知识库"]').click()
     await page.locator('.kb-modal').waitFor({ state: 'hidden' })
@@ -1891,7 +1909,7 @@ async function main() {
     await page.locator('[data-distill-filter="status"]').selectOption('all')
     await page.waitForFunction(() => document.querySelectorAll('.distill-q-card').length === 3)
     check('清除筛选后恢复全部题目', (await page.locator('.distill-q-card').count()) === 3)
-    await page.screenshot({ path: path.join(artifactsDir, 'ui-08-distill-auto-merge.png') })
+    await snap('ui-08-distill-auto-merge.png')
     await page.locator('.distill-page-item').nth(1).click()
     await page.locator('.distill-page-item.active .distill-page-no', { hasText: '第 2 页' }).waitFor({ state: 'visible' })
 
@@ -2006,7 +2024,7 @@ async function main() {
     await page.locator('.distill-q-card.selected [data-class-field="knowledgePoint"]').fill('电化学·原电池')
     await page.locator('.distill-q-card.selected [data-class-field="knowledgePoint"]').press('Tab')
     await page.waitForFunction(() => JSON.stringify(localStorage).includes('电化学·原电池'))
-    await page.screenshot({ path: path.join(artifactsDir, 'ui-09-distill-workspace.png') })
+    await snap('ui-09-distill-workspace.png')
 
     // AI 失败提示 + 重试
     await page.evaluate(() => {
@@ -2034,6 +2052,7 @@ async function main() {
         (await page.locator('[data-ai-edit="strategy"]').inputValue()).includes('先判断装置类型') &&
         (await page.locator('.distill-ai-card-edit input').first().inputValue()) === '原电池解题步骤'
     )
+    await snap('ui-17-ai-edit.png')
     await page.locator('[data-ai-edit="answer"]').fill('C（人工确认）')
     await page.locator('[data-ai-edit="strategy"]').fill('人工修正思路：先看装置类型，再核对介质。')
     await page.locator('[data-ai-edit="steps"]').fill('判断装置类型为原电池。\n写出负极反应并检查介质。\n人工追加：核对选项 B 的介质。')
@@ -2123,7 +2142,7 @@ async function main() {
       window.__mock.openedDistillExports.some((folder) => folder.includes('蒸馏结果-化学必修一练习册'))
     )
     check('可打开导出文件夹', true)
-    await page.screenshot({ path: path.join(artifactsDir, 'ui-10-distill-export.png') })
+    await snap('ui-10-distill-export.png')
     await page.locator('.distill-export-modal .icon-btn[aria-label="关闭"]').click()
     await page.locator('.distill-export-modal').waitFor({ state: 'hidden' })
 
@@ -2137,6 +2156,7 @@ async function main() {
         (await page.locator('.distill-export-modal').innerText()).includes('学科状态.json') &&
         (await page.evaluate(() => window.__mock.stateExportCalls)) === 1
     )
+    await snap('ui-20-export-state.png')
     await page.locator('.distill-export-modal [data-action="open-state-folder"]').click()
     await page.waitForFunction(() =>
       window.__mock.openedDistillExports.some((folder) => folder.includes('学科状态-化学-mock'))
@@ -2189,6 +2209,7 @@ async function main() {
     await page.locator('.distill-confirm-modal').waitFor({ state: 'visible' })
     const splitConfirmText = await page.locator('.distill-confirm-text').innerText()
     check('拆分前二次确认并说明会清空 AI 结果', splitConfirmText.includes('拆分这道跨页题') && splitConfirmText.includes('清空 AI 结果'))
+    await snap('ui-18-split-confirm.png')
     await page.locator('.distill-confirm-modal [data-action="confirm-ok"]').click()
     await page.waitForFunction(() => document.querySelectorAll('.distill-q-card').length === 5)
     await page.locator('.toast', { hasText: '已拆分为 2 道题' }).waitFor({ state: 'visible', timeout: 10_000 })
@@ -2202,7 +2223,25 @@ async function main() {
       '拆分后 AI 结果清空：仅未参与拆分的 3 道仍为已蒸馏，2 道为待蒸馏',
       (await page.locator('.distill-badge.green').count()) === 3 && (await page.locator('.distill-badge.gray').count()) === 2
     )
-    await page.screenshot({ path: path.join(artifactsDir, 'ui-11-distill-split.png') })
+    await snap('ui-11-distill-split.png')
+    const splitCardLayout = await page.evaluate(() => {
+      const list = document.querySelector('.distill-q-list')
+      const card = document.querySelector('.distill-q-card.selected')
+      const head = card?.querySelector('.distill-q-card-head')
+      if (!list || !card || !head) return null
+      return {
+        cardScrollTop: card.scrollTop,
+        headTop: head.getBoundingClientRect().top,
+        listTop: list.getBoundingClientRect().top
+      }
+    })
+    check(
+      '拆分后选中题卡片标题仍在可视区内（不被卡片内部滚动裁切）',
+      Boolean(splitCardLayout) &&
+        splitCardLayout.cardScrollTop === 0 &&
+        splitCardLayout.headTop >= splitCardLayout.listTop - 1,
+      JSON.stringify(splitCardLayout)
+    )
 
     // v0.7：拆分后页面可上移/下移（再恢复原顺序）
     await page.locator('.distill-page-item').nth(1).click()
@@ -2279,6 +2318,7 @@ async function main() {
         (await page.locator('[data-kb-extract="summary"]').inputValue()).includes('原电池的构成') &&
         (await page.locator('.distill-kb-extract-modal .distill-ai-card-edit').count()) === 2
     )
+    await snap('ui-19-knowledge-extract.png')
     await page.locator('[data-kb-extract="title"]').fill('原电池知识梳理（人工）')
     await page.locator('.distill-kb-extract-modal [data-action="save-kb-extract"]').click()
     await page.locator('.distill-kb-extract-modal').waitFor({ state: 'hidden', timeout: 10_000 })

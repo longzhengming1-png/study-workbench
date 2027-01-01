@@ -350,7 +350,11 @@ export default function App(): React.JSX.Element {
         <div className="toolbar-actions">
           <span
             className={`model-status ${config?.configured ? 'ok' : 'warn'}`}
-            title={config?.baseUrl ? `API 地址：${config.baseUrl}` : '尚未配置模型'}
+            title={
+              config?.configured
+                ? `当前模型：${config.model}${config.baseUrl ? `\nAPI 地址：${config.baseUrl}` : ''}`
+                : '尚未配置模型'
+            }
           >
             {config?.configured ? `模型：${config.model}` : '未配置模型'}
           </span>
@@ -485,7 +489,7 @@ export default function App(): React.JSX.Element {
       ) : null}
 
       {toast ? (
-        <div className="toast" role="alert">
+        <div className={`toast ${mode === 'distill' ? 'toast-distill' : ''}`} role="alert">
           {toast}
         </div>
       ) : null}
