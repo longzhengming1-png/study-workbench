@@ -1,0 +1,56 @@
+{
+  "name": "study-workbench",
+  "productName": "学习工作台",
+  "version": "1.0.0",
+  "private": true,
+  "description": "学习工作台 V1.0 正式版 - AI 辅助做题、蒸馏、审核与知识管理的 Windows 桌面应用",
+  "author": "longzhengming1-png",
+  "license": "MIT",
+  "homepage": "https://github.com/longzhengming1-png/study-workbench#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/longzhengming1-png/study-workbench.git"
+  },
+  "bugs": {
+    "url": "https://github.com/longzhengming1-png/study-workbench/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "node --test tests/ai.test.mjs tests/db.test.mjs tests/main.test.mjs tests/markdown.test.mjs tests/distill.test.mjs",
+    "test:ui": "electron-vite build && node tests/ui.test.mjs",
+    "test:e2e": "npm run test:ui",
+    "test:electron": "electron-vite build && node tests/electron-e2e.mjs",
+    "pack": "electron-vite build && electron-builder --dir",
+    "dist": "node scripts/dist.mjs"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "katex": "^0.19.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "electron": "^44.7.0",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "playwright-core": "1.66.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

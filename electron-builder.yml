@@ -1,0 +1,35 @@
+appId: com.studyworkbench.app
+productName: 学习工作台
+copyright: 学习工作台
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+  - "!**/*.map"
+asar: true
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  artifactName: StudyWorkbench-${version}-setup.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 学习工作台
+  installerLanguages:
+    - zh_CN
+  language: "2052"
+  unicode: true
+  runAfterFinish: true
+portable:
+  artifactName: StudyWorkbench-${version}-portable.${ext}
