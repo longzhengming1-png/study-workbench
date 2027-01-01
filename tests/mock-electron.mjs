@@ -13,7 +13,7 @@ export const state = {
 
 export const app = {
   isPackaged: false,
-  getVersion: () => '1.0.1',
+  getVersion: () => '1.0.2',
   getPath: () => process.env.MOCK_USER_DATA || '',
   getAppPath: () => process.cwd()
 }

@@ -1,7 +1,7 @@
 {
   "name": "study-workbench",
   "productName": "学习工作台",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "学习工作台 V1.0 正式版 - AI 辅助做题、蒸馏、审核与知识管理的 Windows 桌面应用",
   "author": "longzhengming1-png",

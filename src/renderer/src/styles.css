@@ -368,6 +368,7 @@ a:focus-visible,
   max-width: 300px;
   font-size: 13px;
   line-height: 1.7;
+  text-wrap: balance;
 }
 
 .empty-state .muted {
@@ -1066,7 +1067,7 @@ a:focus-visible,
 }
 
 .crop-modal {
-  width: min(1020px, 100%);
+  width: min(940px, 100%);
 }
 
 .error-modal {
@@ -1216,8 +1217,11 @@ a:focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 20px 12px;
+  padding: 16px 20px;
   overflow: auto;
+  background: #f6f8fb;
+  border-top: 1px solid #eef1f5;
+  border-bottom: 1px solid #eef1f5;
 }
 
 .crop-stage {
@@ -1230,6 +1234,8 @@ a:focus-visible,
   user-select: none;
   touch-action: none;
   background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.1);
 }
 
 .crop-stage img {
@@ -1746,7 +1752,7 @@ body:has(.modal-backdrop) .toast {
 
 .field-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
   align-items: start;
 }

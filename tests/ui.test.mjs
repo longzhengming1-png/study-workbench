@@ -1337,6 +1337,7 @@ async function main() {
     await page.locator('.settings-modal').waitFor({ state: 'hidden' })
     await page.locator('.model-status.ok').waitFor({ state: 'visible' })
     check('保存设置后显示模型已配置', (await page.locator('.model-status').innerText()).includes('mock-vision-model'))
+    await snap('ui-21-empty-workbench.png')
     const firstSavedConfig = await page.evaluate(() => window.__mock.lastSavedConfig)
     check(
       '保存设置包含温度与历史消息上限默认值',
@@ -1634,7 +1635,7 @@ async function main() {
     )
     check(
       '设置窗口显示正式版版本文案',
-      (await page.locator('.settings-modal .footer-tip').innerText()).includes('V1.0.1 正式版')
+      (await page.locator('.settings-modal .footer-tip').innerText()).includes('V1.0.2 正式版')
     )
     await page.getByRole('button', { name: '测试连接' }).click()
     await page.locator('.test-result.ok').waitFor({ state: 'visible' })

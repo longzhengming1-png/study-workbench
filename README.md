@@ -1,12 +1,12 @@
 # 学习工作台 V1.0（正式版）
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.1-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.0.2-blue.svg)](CHANGELOG.md)
 
 > **开源仓库**：<https://github.com/longzhengming1-png/study-workbench>  
 > **工程报告**：[docs/ENGINEERING-REPORT.md](docs/ENGINEERING-REPORT.md)（全部功能与工程实现）  
 > **设计档案**：[docs/DESIGN-v0.2.md](docs/DESIGN-v0.2.md) · [docs/V1.0-核心理念与讨论全记录.md](docs/V1.0-核心理念与讨论全记录.md)  
-> **开发交接**：[docs/V1.0-交接文档.md](docs/V1.0-交接文档.md) · [docs/ACCEPTANCE-v1.0.1.md](docs/ACCEPTANCE-v1.0.1.md) · [docs/ACCEPTANCE-v1.0.md](docs/ACCEPTANCE-v1.0.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
+> **开发交接**：[docs/V1.0-交接文档.md](docs/V1.0-交接文档.md) · [docs/ACCEPTANCE-v1.0.2.md](docs/ACCEPTANCE-v1.0.2.md) · [docs/ACCEPTANCE-v1.0.1.md](docs/ACCEPTANCE-v1.0.1.md) · [docs/ACCEPTANCE-v1.0.md](docs/ACCEPTANCE-v1.0.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
 
 一个面向高中学习场景的 Windows 桌面应用：**AI 辅助做题与知识管理**。
 
@@ -21,6 +21,7 @@ v0.9 再补四块：**双页摊开照片左右拆成两页、知识讲解页 AI 
 v0.10 补齐模型参数与学习总结：**温度（0–2）、上下文历史消息上限（4–100）、交互区粗略 token 估算提示、知识库/错题 Markdown 导出、复习计划视图（按下次复习日期分组 + 未安排新卡 + 一键待复习）**。
 V1.0 为正式版：在 v0.2–v0.10 全部功能基础上加入**学科状态文件导出（按学科聚合资料/题目/AI 结果/知识卡，输出 Markdown + JSON）**、正式版版本标识与完整验收；完成多轮自动化测试、真实数据迁移验证、打包与安装升级验证。自 V1.0 起不再以测试版/原型命名。
 V1.0.1 是一次界面与交互打磨：重做交互区输入区（全宽自适应输入框 + 底部 token/发送栏 + 快捷提问）、提示条按模式/弹窗自动避让、修复蒸馏台题卡内部滚动导致标题被裁切的问题、选中题卡标题吸附/自动回滚到可视区、弱化非选中题框、提升小字对比度，并修复最小窗口下设置弹窗底部按钮被裁切的问题。
+V1.0.2 基于实际启动安装版逐项试用与截图复查：把裁剪弹窗的白色留白改为浅灰画布舞台并加图片投影、收紧弹窗宽度；修正设置页「引导强度/超时」「温度/历史上限」两列宽度不均导致长说明折成三行的问题；空状态文案改为均衡换行，避免「记录错因」被拆开。
 
 > 设计说明见 [docs/DESIGN-v0.2.md](docs/DESIGN-v0.2.md)。本 README 只讲如何运行、如何开发、如何验收。
 
@@ -28,7 +29,7 @@ V1.0.1 是一次界面与交互打磨：重做交互区输入区（全宽自适�
 
 ### 方式 A：下载发布包（推荐）
 
-1. 打开 [GitHub Releases](https://github.com/longzhengming1-png/study-workbench/releases)，下载 `StudyWorkbench-1.0.1-win64.zip`（解压版）或 `StudyWorkbench-1.0.1-setup.exe`（安装版）；
+1. 打开 [GitHub Releases](https://github.com/longzhengming1-png/study-workbench/releases)，下载 `StudyWorkbench-1.0.2-win64.zip`（解压版）或 `StudyWorkbench-1.0.2-setup.exe`（安装版）；
 2. 解压版：新建一个**纯英文（ASCII）目录**，例如 `D:\StudyWorkbench`，把 ZIP 解压进去；
 3. 双击 `学习工作台.exe`（安装版则按向导安装，建议安装目录也用纯英文路径）。
 
@@ -55,6 +56,18 @@ npm run dev        # 开发模式
 | ![做题工作台](docs/screenshots/workbench.png) | ![蒸馏台](docs/screenshots/distill-workspace.png) |
 | **知识库 · 知识树与知识卡** | **首次配置 · 模型设置** |
 | ![知识库](docs/screenshots/knowledge-base.png) | ![设置](docs/screenshots/settings.png) |
+| **框选裁剪（浅灰画布舞台）** | **空工作台（均衡换行）** |
+| ![框选裁剪](docs/screenshots/crop-dialog.png) | ![空工作台](docs/screenshots/empty-workbench.png) |
+
+## V1.0.2 实际试用与界面细节优化（2027-01-01）
+
+本版用真实安装版 + 隔离数据目录 + 本地 mock 模型服务实际启动应用，检查了首次配置、选择图片/原生文件对话框、框选裁剪、选项判断、错因弹窗等真实渲染（真实用户数据先备份、测试后已原样恢复；其余功能由 143 项自动化 UI 检查覆盖）：
+
+- **框选裁剪弹窗**：原版在大窗口下是大片纯白留白；现改为浅灰画布舞台（`#f6f8fb` + 上下分隔线），图片加圆角与投影，弹窗宽度 1020→940px，画面更聚焦；小窗口下仍可滚动。
+- **设置弹窗两列布局**：原 `.field-row` 为 `1fr / 150px`，导致「上下文历史消息上限」一列过窄、说明折成三行；改为 `1fr / 1fr` 等宽两列后两行说明均为两行，1440×900 下设置弹窗更紧凑，全部字段、数据与备份区和底部按钮可一屏显示。
+- **空状态换行**：`.empty-state p` 增加 `text-wrap: balance`，知识区空状态由「…「记录错 / 因」并选择原因」改为均衡两行「做错或不懂时，点击选项旁的 / 「记录错因」并选择原因。」
+- **测试与截图**：新增 `ui-21-empty-workbench.png` 空工作台审查截图；`docs/screenshots/` 增加裁剪弹窗与空工作台两张展示图；1440×900 与 1080×680 下 143/143 仍全部通过。
+- **版本/数据库**：`1.0.2`；无数据库迁移（仍 v5）。
 
 ## V1.0.1 界面与交互优化（2027-01-01）
 
@@ -251,12 +264,12 @@ npm run pack       # 构建 + 生成未打包目录（release/win-unpacked）
 
 ### 打包说明（Windows）
 
-- 当前正式版 **V1.0.1** 的二进制发布在 [GitHub Releases](https://github.com/longzhengming1-png/study-workbench/releases)：
-  - `StudyWorkbench-1.0.1-win64.zip`（推荐：解压即用的 `app.asar` 组装版）
-  - `StudyWorkbench-1.0.1-setup.exe`（NSIS 安装版：可选安装目录、创建快捷方式、带卸载程序）
+- 当前正式版 **V1.0.2** 的二进制发布在 [GitHub Releases](https://github.com/longzhengming1-png/study-workbench/releases)：
+  - `StudyWorkbench-1.0.2-win64.zip`（推荐：解压即用的 `app.asar` 组装版）
+  - `StudyWorkbench-1.0.2-setup.exe`（NSIS 安装版：可选安装目录、创建快捷方式、带卸载程序）
 - 打包约定与实测说明：
   - **ZIP 解压版**：用本地 `node_modules/electron/dist`（44.7.0）为底，将 `out/`、`package.json`、`node_modules/adm-zip` 用 `@electron/asar` 打成 `resources/app.asar`，再用 7za 以 `-mx=3` 压缩。
-  - **NSIS 安装版**：开发机上 `electron-builder` 联网下载 Electron 44 会卡住，因此用 `--config.electronDist=<本地 node_modules/electron/dist>` 生成；`npm run dist` 的默认流程在正常网络环境可重试，若卡住请改用本地 Electron dist。V1.0.1 未生成 portable 版。
+  - **NSIS 安装版**：开发机上 `electron-builder` 联网下载 Electron 44 会卡住，因此用 `--config.electronDist=<本地 node_modules/electron/dist>` 生成；`npm run dist` 的默认流程在正常网络环境可重试，若卡住请改用本地 Electron dist。V1.0.2 未生成 portable 版。
   - `npm run dist` 会按 `electron-builder.yml` 同时尝试 NSIS 与 portable；若只想要安装版，可运行 `node node_modules/electron-builder/cli.js --win nsis --config.electronDist=<本地 dist 路径>`。
 - **项目路径含中文时的注意点**：electron-builder 生成 NSIS 安装器时，会先运行一个中间安装包来产出卸载程序。在系统 ANSI 代码页不是中文、且路径包含非 ASCII 字符的环境里，这个中间安装包会失败。`scripts/dist.mjs` 检测到项目路径含非 ASCII 字符时，会自动改用 ASCII 输出目录 `C:\Users\Public\StudyWorkbench-release`，打包完成后再把 `.exe` 复制回 `release/`。也可以用环境变量 `STUDY_WORKBENCH_OUTPUT` 自己指定一个纯 ASCII 路径。如果安装器在中文路径下双击运行异常，请从 ASCII 输出目录运行。
 - **下载慢时**：electron / electron-builder 的二进制默认从 GitHub 下载。国内网络可以先设置镜像环境变量（同时按需配置 `http_proxy`/`https_proxy` 或 git 的代理）再安装/打包，例如：
@@ -350,7 +363,7 @@ npm run test:electron   # 完整 Electron 端到端冒烟（需要能启动桌�
 - `tests/ui.test.mjs`：无头 Edge/Chrome 驱动真实渲染层（注入 mock `window.api`），当前共 **143** 项检查：设置/做题/历史/知识库/知识卡/复习/归类/拆分/删除/框调整/补充选区/AI 编辑与核对/拆页/知识页提炼/分组/节点排序/模型参数/复习计划/Markdown 导出等；V1.0 新增设置窗口显示正式版文案、蒸馏台导出学科状态文件与打开导出文件夹；V1.0.1 新增「拆分后选中题卡片标题仍在可视区内」回归检查。支持 `UI_VIEWPORT=1080x680` 覆盖测试视口。
 - `tests/electron-e2e.mjs`：启动本地 mock 的 OpenAI 兼容服务，用 Playwright 驱动真实 Electron 的全流程冒烟；**需要能稳定启动 Electron 调试端口的 Windows 会话**。当前自动化会话里 Electron 带 `--inspect` / `--remote-debugging-port` 调试参数时会崩溃，因此该脚本未能在自动化会话内跑通；请在本机正常桌面环境运行 `npm run test:electron` 做最终确认。
 
-> V1.0.1 打包备注：electron-builder 联网下载 Electron 44 仍可能卡住，安装版用 `--config.electronDist=<本地 node_modules/electron/dist>` 生成；ZIP 用本地 Electron 44 dist + `@electron/asar` 生成 `app.asar` + 7za 手动组装；未做代码签名。真实模型与真实照片的自动切题/续题判定/做题/知识页提炼效果尚未实测。
+> V1.0.2 打包备注：electron-builder 联网下载 Electron 44 仍可能卡住，安装版用 `--config.electronDist=<本地 node_modules/electron/dist>` 生成；ZIP 用本地 Electron 44 dist + `@electron/asar` 生成 `app.asar` + 7za 手动组装；未做代码签名。真实模型与真实照片的自动切题/续题判定/做题/知识页提炼效果尚未实测。
 
 测试截图输出在 `tests/artifacts/`（已忽略提交）。
 
